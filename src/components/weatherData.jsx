@@ -1,56 +1,40 @@
 import React, { useEffect } from "react";
 import { useWeatherContext } from "../weatherContext/weatherContext";
 import axios from "axios";
-import { Link } from "react-router-dom";
-import { AiOutlineArrowLeft } from "react-icons/ai";
 import { FaTemperatureHigh } from "react-icons/fa";
 import { BsDropletHalf } from "react-icons/bs";
 import { SlLocationPin } from "react-icons/sl";
 import cloudPng from "../assets/cloudPng.png";
 
 const WeatherData = () => {
-  const { city, weatherData, setWeatherData } = useWeatherContext();
+  const { weatherData } = useWeatherContext();
 
-  useEffect(() => {
-    const fetchWeatherData = async () => {
-      const API_KEY = "5e4264872e29e642a21ad3acae2b4e10";
-      const BASE_URL = "https://api.openweathermap.org/data/2.5/weather";
-      try {
-        const response = await axios.get(
-          `${BASE_URL}?q=${city}&appid=${API_KEY}&units=metric`
-        );
-        if (response.status === 200) {
-          setWeatherData(response.data);
-          console.log(response.data);
-        } else {
-          console.error("Error fetching weather data.");
-        }
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    if (city) {
-      fetchWeatherData();
-    }
-  }, [city, setWeatherData]);
-
+  const getBackgroundColor = (weather) => {
+    if (!weather) return "from-blue-400 to-blue-600";
+    const condition = weather.toLowerCase();
+    if (condition.includes("clear")) return "from-yellow-400 to-orange-500";
+    if (condition.includes("clouds")) return "from-gray-400 to-gray-600";
+    if (condition.includes("rain")) return "from-blue-500 to-blue-700";
+    if (condition.includes("snow")) return "from-blue-200 to-blue-400";
+    return "from-blue-400 to-blue-600";
+  };
   if (!weatherData) {
     return (
-      <div className="h-screen w-full bg-[#43AEFC] flex justify-center items-center">
-        <h1 className="text-[white] font-bold text-[3rem]">Loading... 😛</h1>
+      <div className="h-screen w-full bg-gradient-to-r from-blue-400 to-blue-600 flex justify-center items-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-t-2 border-b-2 border-white"></div>
       </div>
     );
   }
   return (
-    <div className="h-screen w-full bg-[#43AEFC] flex justify-center items-center">
+    <div
+      className={`h-screen w-full bg-gradient-to-r ${getBackgroundColor(
+        weatherData.weather[0].main
+      )} flex justify-center items-center`}
+    >
       <div className="bg-white p-6 rounded shadow-lg w-[80%] md:w-[30%]">
-        <Link to={"/"} className="flex items-center">
-          <AiOutlineArrowLeft className="mr-[5px] text-[#43AEFC]" />
-          <h1 className="text-[1.1rem] border-[grey] font-semibold text-[#43AEFC]">
-            Weather App
-          </h1>
-        </Link>
+        <h1 className="text-[1.1rem] border-b-[1px] pb-[10px] border-[grey] font-semibold text-center text-[#43AEFC]">
+          Weather Details
+        </h1>
         <img
           className="w-[250px] h-[100px] m-auto object-contain mt-[10px]"
           src={cloudPng}
