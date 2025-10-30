@@ -5,7 +5,7 @@ const WeatherContext = createContext();
 export const useWeatherContext = () => useContext(WeatherContext);
 
 export const WeatherContextProvider = ({ children }) => {
-  const [city, setCity] = useState("Delhi");
+  const [city, setCity] = useState(null);
   const [weatherData, setWeatherData] = useState(null);
 
   return (

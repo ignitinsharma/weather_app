@@ -1,10 +1,8 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useWeatherContext } from "../weatherContext/weatherContext";
 
 const WeatherInput = () => {
-  const navigate = useNavigate();
   const { setCity } = useWeatherContext();
   const [cityInput, setCityInput] = useState("");
 
@@ -19,14 +17,13 @@ const WeatherInput = () => {
     }
 
     setCity(cityInput);
-    navigate("/weather");
   };
 
   const handleGetCurrentLocation = () => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
-          const API_KEY = "5e4264872e29e642a21ad3acae2b4e10";
+          const API_KEY = import.meta.env.VITE_API_KEY;
           const BASE_URL = "https://api.openweathermap.org/data/2.5/weather";
           const { latitude, longitude } = position.coords;
           axios
@@ -35,7 +32,6 @@ const WeatherInput = () => {
             )
             .then((response) => {
               setCity(response.data.name);
-              navigate("/weather");
             })
             .catch((error) => {
               console.error("Error fetching city data.", error);
@@ -57,28 +53,26 @@ const WeatherInput = () => {
   };
 
   return (
-    <div className="h-screen w-full bg-[#43AEFC] flex justify-center items-center">
-      <div className="bg-white p-6 rounded shadow-lg flex flex-col w-[80%] md:w-[30%] ">
-        <h1 className="text-[1.4rem] font-semibold text-[#43AEFC]">
-          weather App
+    <div className="h-screen w-full bg-gradient-to-r from-blue-400 to-blue-600 flex justify-center items-center">
+      <div className="bg-white p-8 rounded-lg shadow-lg flex flex-col w-[80%] md:w-[30%]">
+        <h1 className="text-2xl font-bold text-center text-gray-700 mb-6">
+          Weather App
         </h1>
-
         <input
           type="text"
           value={cityInput}
           onChange={handleInputChange}
           onKeyPress={handleInputKeyPress}
           placeholder="Enter city name"
-          className="p-[0.8rem] my-3 mt-5 border-[1px] border-[grey] text-center"
+          className="p-3 mb-4 border border-gray-300 rounded-lg text-center focus:outline-none focus:ring-2 focus:ring-blue-400"
         />
-
-        <div class="flex items-center">
-          <hr class="flex-1 border-1 border-[grey]" />
-          <p class="mx-4 text-[grey]">or</p>
-          <hr class="flex-1 border-1 border-[grey]" />
+        <div className="flex items-center my-4">
+          <hr className="flex-1 border-gray-300" />
+          <p className="mx-4 text-gray-500">or</p>
+          <hr className="flex-1 border-gray-300" />
         </div>
         <button
-          className="p-[0.6rem] font-semibold text-white rounded bg-[#43AEFC] mt-[12px]"
+          className="p-3 font-semibold text-white rounded-lg bg-blue-500 hover:bg-blue-600 transition-colors"
           onClick={handleGetCurrentLocation}
         >
           Get Device Location
